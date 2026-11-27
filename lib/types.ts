@@ -323,7 +323,7 @@ export type Lesson = {
   price: number
   topic: string
   pendingChange?: LessonChangeRequest
-  /** Natychmiastowe odwołanie (≥48 h przed lekcją albo przez korepetytora) — kto, kiedy i dlaczego. */
+  /** Natychmiastowe odwołanie (≥5 h przed lekcją albo przez korepetytora) — kto, kiedy i dlaczego. */
   cancelledBy?: 'student' | 'teacher'
   cancelledAt?: number
   cancellationNote?: string

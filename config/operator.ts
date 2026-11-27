@@ -13,7 +13,7 @@ export const operatorConfig = {
   /** Imię i nazwisko osoby prowadzącej serwis (albo nazwa spółki po przejściu na 'company'). */
   name: 'Bartosz Prokop',
   /** Adres do korespondencji. UZUPEŁNIJ przed publikacją. */
-  correspondenceAddress: 'ul. Szczecińska 18/25, 84-230 Rumia',
+  correspondenceAddress: 'ul. Szczecińska 18, 84-230 Rumia',
   email: 'kontakt@runbee.pl',
   /** Pola używane dopiero po rejestracji firmy; dla działalności nierejestrowanej muszą zostać puste. */
   nip: '',

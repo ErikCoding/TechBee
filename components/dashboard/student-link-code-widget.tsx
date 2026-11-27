@@ -79,11 +79,18 @@ export function StudentLinkCodeWidget() {
           <h2 className="text-sm font-semibold text-foreground">Konto rodzica</h2>
           <p className="truncate text-[11px] text-muted-foreground">
             {isLinked
-              ? `Połączone · ${parents.map((p) => p.name).join(', ')}`
+              ? parents.map((p) => p.name).join(', ')
               : 'Niepołączone — wygeneruj kod dla rodzica'}
           </p>
         </div>
-        {!isLinked && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning" aria-hidden="true" />}
+        {isLinked ? (
+          <span className="flex shrink-0 items-center gap-1 rounded-full bg-success-surface px-2 py-0.5 text-[10px] font-semibold text-success-on-surface">
+            <Check className="h-3 w-3" aria-hidden="true" />
+            Połączone
+          </span>
+        ) : (
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning" aria-hidden="true" />
+        )}
         <ChevronDown
           className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')}
           aria-hidden="true"

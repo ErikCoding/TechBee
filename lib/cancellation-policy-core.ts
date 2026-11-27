@@ -1,16 +1,16 @@
 // ─────────────────────────────────────────────────────────────
 // Zasady odwołań i zmian terminu (szkic do weryfikacji przez prawnika):
-//  • odwołanie przez ucznia/rodzica co najmniej 48 h przed lekcją →
+//  • odwołanie przez ucznia/rodzica co najmniej 5 h przed lekcją →
 //    automatyczne odwołanie i zwrot 100%, bez zgody korepetytora,
 //  • odwołanie przez korepetytora (w dowolnym momencie przed lekcją) →
 //    automatyczne odwołanie i zwrot 100%,
-//  • odwołanie ucznia/rodzica później niż 48 h przed → prośba, którą
+//  • odwołanie ucznia/rodzica później niż 5 h przed → prośba, którą
 //    musi zaakceptować korepetytor (jak dotąd),
 //  • przełożenie terminu możliwe najpóźniej 2 h przed lekcją
 //    (druga strona nadal potwierdza nowy termin).
 // ─────────────────────────────────────────────────────────────
 
-export const FREE_CANCELLATION_HOURS = 48
+export const FREE_CANCELLATION_HOURS = 5
 export const RESCHEDULE_CUTOFF_HOURS = 2
 
 const HOUR_MS = 60 * 60 * 1000

@@ -240,6 +240,8 @@ export function StudentDashboardClient({ initialLessons, initialStats, initialNo
             side={
               <>
                 <StudentStatsCards stats={stats} />
+                {/* Status połączenia z kontem rodzica — widoczny od razu, nie tylko w zakładce Konto. */}
+                <StudentLinkCodeWidget />
                 <NotificationsPanel initialNotifications={initialNotifications} />
               </>
             }

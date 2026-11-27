@@ -603,7 +603,7 @@ async function sendReschedule(lesson: Lesson, payload: Record<string, unknown>) 
 }
 
 /**
- * Odwołanie bez zgody drugiej strony: korepetytor zawsze, uczeń/rodzic co najmniej 48 h przed lekcją.
+ * Odwołanie bez zgody drugiej strony: korepetytor zawsze, uczeń/rodzic co najmniej 5 h przed lekcją.
  * Najpierw zwrot (błąd zwrotu przerywa operację, żeby lekcja nie została odwołana bez oddania pieniędzy;
  * zwrot jest idempotentny, więc ponowna próba jest bezpieczna), potem zmiana statusu.
  */

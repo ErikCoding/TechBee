@@ -5,9 +5,9 @@ import { cancellationMode, canRequestReschedule } from '../lib/cancellation-poli
 const H = 60 * 60 * 1000
 const now = 1_000_000_000_000
 
-test('student cancels instantly only 48 h or more before the lesson', () => {
-  assert.equal(cancellationMode({ requestedBy: 'student', startAtMs: now + 48 * H, now }), 'immediate')
-  assert.equal(cancellationMode({ requestedBy: 'student', startAtMs: now + 48 * H - 1, now }), 'needs_approval')
+test('student cancels instantly only 5 h or more before the lesson', () => {
+  assert.equal(cancellationMode({ requestedBy: 'student', startAtMs: now + 5 * H, now }), 'immediate')
+  assert.equal(cancellationMode({ requestedBy: 'student', startAtMs: now + 5 * H - 1, now }), 'needs_approval')
   assert.equal(cancellationMode({ requestedBy: 'student', startAtMs: null, now }), 'needs_approval')
 })
 
