@@ -72,7 +72,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2>§5. Rezerwacje i Lekcje</h2>
+        <h2 id="odwolanie">§5. Rezerwacje i Lekcje</h2>
         <p>1. Płatnik wybiera Nauczyciela, przedmiot, długość i termin Lekcji spośród dostępnych terminów, podaje temat zajęć i opłaca rezerwację. Rezerwacja powstaje po potwierdzeniu płatności przez Stripe. Wolne terminy są pokazywane w Platformie na bieżąco, a Operator nie gwarantuje, że wybrany termin pozostanie dostępny do chwili zakończenia płatności.</p>
         <p>2. Nauczyciel potwierdza lub odrzuca rezerwację. Do czasu potwierdzenia Lekcja ma status oczekującej. Odrzucenie rezerwacji skutkuje zwrotem płatności zgodnie z §7 ust. 6.</p>
         <p>3. Lekcja próbna może być dostępna u Nauczycieli, którzy ją włączyli. Dla jednej pary Uczeń–Nauczyciel można wykorzystać jedną płatną lekcję próbną.</p>
