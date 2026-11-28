@@ -64,8 +64,8 @@ export function StepPodsumowanie() {
     <div>
       <StepHeader title="Podsumowanie" description="Sprawdź szczegóły. Płatność lub rezerwacja rozpocznie się dopiero po kliknięciu przycisku po prawej." />
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-        <div className="space-y-5">
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-stretch">
+        <div className="flex flex-col gap-5">
           <Section title="Szczegóły rezerwacji">
             <dl className="divide-y divide-border">
               <Row label="Nauczyciel" value={teacher.name} />
@@ -81,7 +81,7 @@ export function StepPodsumowanie() {
           </Section>
           {summaryKind !== 'package_only' && (
             // Informacja o zasadach odwołania — celowo poza polem zgody, żeby oświadczenie o utracie prawa odstąpienia pozostało jednoznaczne.
-            <Section className="sm:p-4">
+            <Section className="flex flex-1 flex-col justify-between sm:p-4">
               <div className="grid sm:grid-cols-2" style={{ gap: 10 }}>
                 <div className="flex items-start rounded-xl bg-muted/40" style={{ gap: 10, padding: '10px 12px' }}>
                   <span className="flex shrink-0 items-center justify-center rounded-lg bg-accent" style={{ width: 28, height: 28 }}>
@@ -108,12 +108,9 @@ export function StepPodsumowanie() {
               </p>
             </Section>
           )}
-          <Button type="button" variant="outline" onClick={() => router.push(flow.stepHref(2))} disabled={flow.submitting} className="h-11 w-full px-5 font-semibold sm:w-auto">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Wstecz
-          </Button>
         </div>
 
-        <aside className="rounded-2xl border border-border bg-card p-4 sm:p-5 lg:sticky lg:top-24">
+        <aside className="rounded-2xl border border-border bg-card p-4 sm:p-5">
           <h3 className="mb-3 text-sm font-semibold text-foreground">Cena</h3>
           {summaryKind === 'existing_package' && matchingPackage ? (
             <div className="rounded-xl border border-primary/30 bg-primary/10 p-4">
@@ -185,6 +182,12 @@ export function StepPodsumowanie() {
             {needsConsent && !flow.withdrawalConsent ? 'Zaznacz zgodę powyżej, aby przejść do płatności.' : 'Nic nie zostanie pobrane przed kliknięciem.'}
           </p>
         </aside>
+      </div>
+
+      <div className="mt-5">
+        <Button type="button" variant="outline" onClick={() => router.push(flow.stepHref(2))} disabled={flow.submitting} className="h-11 w-full px-5 font-semibold sm:w-auto">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Wstecz
+        </Button>
       </div>
     </div>
   )
