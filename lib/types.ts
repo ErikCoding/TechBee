@@ -650,6 +650,8 @@ export type PlatformWalletSummary = {
   otherStripeCreditsGrosze: number
   netPlatformRevenueGrosze: number
   netPlatformRevenuePartial: boolean
+  /** Wynik Runbee w podziale na ostatnie 6 miesięcy (te same reguły co `netPlatformRevenueGrosze`; suma wszystkich miesięcy = ten wynik). */
+  monthlyNet?: { month: string; netGrosze: number; partial: boolean }[]
   teacherAmountGrosze: number
   teacherPendingReleaseGrosze: number
   teacherReadyForTransferGrosze: number
@@ -863,6 +865,8 @@ export type AdminUserRow = {
   accountStatus?: 'active' | 'deactivated'
   deactivatedAt?: number
   deactivatedBy?: string
+  /** Uczeń → połączeni rodzice; rodzic → połączeni uczniowie. Puste dla innych ról. */
+  linkedAccounts?: { id: string; name: string; email: string }[]
   joined: string
   createdAt?: number
   lessons: number

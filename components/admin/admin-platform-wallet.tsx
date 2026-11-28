@@ -91,7 +91,7 @@ function commissionBadge(entry: PlatformWalletEntry) {
 
 const COLLAPSED_ENTRY_COUNT = 5
 
-export function AdminPlatformWallet() {
+export function AdminPlatformWallet({ onSummary }: { onSummary?: (summary: PlatformWalletSummary) => void } = {}) {
   const [summary, setSummary] = useState<PlatformWalletSummary | null>(null)
   const [entries, setEntries] = useState<PlatformWalletEntry[]>([])
   const [commissionDraft, setCommissionDraft] = useState('')
@@ -106,6 +106,8 @@ export function AdminPlatformWallet() {
       .then((wallet) => {
         if (cancelled) return
         setSummary(wallet.summary)
+      onSummary?.(wallet.summary)
+        onSummary?.(wallet.summary)
         setEntries(wallet.entries)
         setCommissionDraft(String(wallet.summary.commissionPercent))
       })

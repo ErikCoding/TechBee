@@ -380,3 +380,29 @@ test('idempotent webhook storage is represented by one event per balance transac
 
   assert.equal(computeRefundCostGrosze([...uniqueByBalanceTransaction.values()]), 108)
 })
+
+import { computeMonthlyPlatformNet } from '../lib/stripe-financial-metrics.ts'
+
+test('monthly Wynik Runbee sums to exactly the overall Wynik Runbee', () => {
+  const key = (ms) => { const d = new Date(ms); return `${d.getUTCFullYear()}-${d.getUTCMonth()}` }
+  const jan = Date.UTC(2026, 0, 10), feb = Date.UTC(2026, 1, 12), mar = Date.UTC(2026, 2, 5)
+  const lessons = [
+    { id: 'a', paymentStatus: 'paid', paymentSource: 'stripe_checkout', platformFeeGrosze: 1500, studentServiceFeeGrosze: 300, stripeFeeGrosze: 200, createdAt: jan },
+    { id: 'b', paymentStatus: 'paid', paymentSource: 'stripe_checkout', platformFeeGrosze: 1000, studentServiceFeeGrosze: 200, createdAt: feb },
+    { id: 'c', paymentStatus: 'paid', paymentSource: 'package', packageId: 'p1', packageCreditState: 'used', platformFeeGrosze: 900, createdAt: feb },
+  ]
+  const packages = [{ id: 'p1', packageSize: 5, studentServiceFeeGrosze: 400, stripeFeeGrosze: 250, createdAt: jan }]
+  const events = [
+    { type: 'refund', amountGrosze: -3000, feeGrosze: 0, netGrosze: -3000, stripeChargeId: 'ch1', createdAt: mar },
+    { type: 'other', amountGrosze: -120, feeGrosze: 0, netGrosze: -120, financeCategory: 'connect_payout_fee', createdAt: feb },
+    { type: 'other', amountGrosze: 50, feeGrosze: 0, netGrosze: 50, financeCategory: 'other_stripe_credit', createdAt: mar },
+  ]
+  for (const lessonSet of [lessons, lessons.slice(0, 1).concat(lessons.slice(2))]) {
+    const total = computePlatformFinance({ lessons: lessonSet, packages, events }).netPlatformRevenueGrosze
+    const monthly = computeMonthlyPlatformNet({ lessons: lessonSet, packages, events }, key)
+    const sum = [...monthly.values()].reduce((s, m) => s + m.netGrosze, 0)
+    assert.equal(sum, total)
+  }
+  const monthly = computeMonthlyPlatformNet({ lessons, packages, events }, key)
+  assert.equal(monthly.get('2026-1').partial, true)
+})

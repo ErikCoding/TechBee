@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { ArrowDownUp, Ban, Loader2, RotateCcw, Search, ShieldAlert, Sparkles } from 'lucide-react'
+import { ArrowDownUp, Ban, Link2, Loader2, RotateCcw, Search, ShieldAlert, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -153,11 +153,12 @@ export function AdminUsersTable({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm">
+        <table className="w-full min-w-[760px] text-left text-sm">
           <thead>
             <tr className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
               <th className="px-4 py-3 font-medium">Użytkownik</th>
               <th className="px-4 py-3 font-medium">Rola</th>
+              <th className="px-4 py-3 font-medium">Połączone konto</th>
               <th className="px-4 py-3 font-medium">Status</th>
               <th className="px-4 py-3 font-medium">Dołączył</th>
               <th className="px-4 py-3 text-right font-medium">Lekcje</th>
@@ -207,6 +208,27 @@ export function AdminUsersTable({
                     </div>
                   </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">{roleLabels[u.role]}</td>
+                  <td className="px-4 py-3 text-xs">
+                    {u.role !== 'student' && u.role !== 'parent' ? (
+                      <span className="text-muted-foreground">—</span>
+                    ) : u.linkedAccounts && u.linkedAccounts.length > 0 ? (
+                      <ul className="flex flex-col gap-1">
+                        {u.linkedAccounts.map((linked) => (
+                          <li key={linked.id} className="min-w-0">
+                            <span className="inline-flex items-center gap-1 font-medium text-success-on-surface">
+                              <Link2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              <span className="truncate">{linked.name}</span>
+                            </span>
+                            {linked.email && <span className="block truncate text-[10px] text-muted-foreground">{linked.email}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <span className="text-muted-foreground">
+                        {u.role === 'student' ? 'Bez konta rodzica' : 'Bez połączonego ucznia'}
+                      </span>
+                    )}
+                  </td>
                   <td className="px-4 py-3">
                     <StatusBadge tone={status.tone} dot={false} className="text-[11px]">
                       {status.label}
@@ -245,7 +267,7 @@ export function AdminUsersTable({
             })}
             {loading && (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-sm text-muted-foreground">
+                <td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground">
                   <span className="inline-flex items-center gap-2">
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                     Ładowanie użytkowników...
@@ -255,7 +277,7 @@ export function AdminUsersTable({
             )}
             {!loading && error && (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center">
+                <td colSpan={7} className="px-4 py-10 text-center">
                   <div className="flex flex-col items-center gap-3">
                     <p className="text-sm text-muted-foreground">{error}</p>
                     {onRetry && (
@@ -269,7 +291,7 @@ export function AdminUsersTable({
             )}
             {!loading && !error && filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-sm text-muted-foreground">
+                <td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground">
                   {users.length === 0 ? 'Brak użytkowników.' : 'Brak użytkowników pasujących do filtrów.'}
                 </td>
               </tr>

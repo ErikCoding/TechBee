@@ -13,6 +13,25 @@ export type StoredAdminUserProfile = {
   avatarColor?: string
   photoUrl?: string
   createdAt?: number
+  /** Połączenia rodzic ↔ uczeń (ustawiane przy wykorzystaniu kodu — patrz app/api/family/redeem-link-code). */
+  linkedParentIds?: string[]
+  linkedStudentIds?: string[]
+}
+
+/** Konta połączone z danym użytkownikiem: dla ucznia — rodzice, dla rodzica — uczniowie (z obu kierunków powiązania). */
+function linkedAccountsFor(profile: StoredAdminUserProfile, byId: Map<string, StoredAdminUserProfile>, all: StoredAdminUserProfile[]) {
+  const ids = new Set<string>()
+  if (profile.role === 'student') {
+    for (const id of profile.linkedParentIds ?? []) ids.add(id)
+    for (const other of all) if (other.role === 'parent' && other.linkedStudentIds?.includes(profile.id)) ids.add(other.id)
+  } else if (profile.role === 'parent') {
+    for (const id of profile.linkedStudentIds ?? []) ids.add(id)
+    for (const other of all) if (other.role === 'student' && other.linkedParentIds?.includes(profile.id)) ids.add(other.id)
+  }
+  return [...ids]
+    .map((id) => byId.get(id))
+    .filter((p): p is StoredAdminUserProfile => Boolean(p) && p!.accountStatus !== 'deleted')
+    .map((p) => ({ id: p.id, name: p.name ?? 'Bez nazwy', email: p.email ?? '' }))
 }
 
 function joinedLabel(createdAt: number | undefined): string {
@@ -26,6 +45,7 @@ export function buildAdminUserRows(
   authUsers: AdminAuthUser[],
 ): AdminUserRow[] {
   const authByUid = new Map(authUsers.map((user) => [user.uid, user]))
+  const profilesById = new Map(profiles.map((profile) => [profile.id, profile]))
 
   return profiles
     // Tombstones of permanently deleted accounts (see account-deletion finalization) are not users any more.
@@ -47,6 +67,7 @@ export function buildAdminUserRows(
         accountStatus: profile.accountStatus === 'deactivated' ? 'deactivated' as const : 'active' as const,
         ...(profile.deactivatedAt ? { deactivatedAt: profile.deactivatedAt } : {}),
         ...(profile.deactivatedBy ? { deactivatedBy: profile.deactivatedBy } : {}),
+        linkedAccounts: linkedAccountsFor(profile, profilesById, profiles),
         joined: joinedLabel(profile.createdAt),
         createdAt: profile.createdAt ?? 0,
         // Per-user lesson counts aren't cheaply computable without an

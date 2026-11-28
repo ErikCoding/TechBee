@@ -5,7 +5,7 @@ import { stripe, isStripeConfigured } from '@/lib/stripe'
 import { STRIPE_CURRENCY } from '@/lib/stripe-config'
 import { getPlatformPaymentSettings, updatePlatformCommissionPercent } from '@/lib/platform-payment-settings'
 import { getVerifiedUserRole, verifyCaller } from '@/lib/stripe-server-auth'
-import { computePlatformFinance } from '@/lib/stripe-financial-metrics'
+import { computeMonthlyPlatformNet, computePlatformFinance } from '@/lib/stripe-financial-metrics'
 import { classifyLessonFinanceEntry, classifyPackageFinanceEntry } from '@/lib/admin-finance-classification'
 import { readPlatformStripeCostFinancialEvents } from '@/lib/stripe-financial-events'
 import { syncMissingStripeFeesForReporting } from '@/lib/stripe-fee-sync.server'
@@ -28,6 +28,7 @@ async function requireAdmin(idToken?: string): Promise<{ uid: string } | NextRes
 // the two dashboards showing only their own activity from the one
 // shared Firestore project, without needing a second Firebase project
 // just to separate test bookings from real ones.
+const MONTH_LABELS_PL = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru']
 const CURRENT_ENV_IS_LIVE = Boolean(process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_'))
 
 function lessonIsReadyForTransfer(lesson: Lesson): boolean {
@@ -108,6 +109,15 @@ async function buildPlatformWallet(): Promise<{ summary: PlatformWalletSummary; 
   const financeEvents = [...financialEvents, ...liveStripeCostEvents]
   const finance = computePlatformFinance({ lessons, packages, events: financeEvents })
   const readyForTransfer = paid.filter(lessonIsReadyForTransfer)
+  // Wynik Runbee po miesiącach — wykres w panelu admina czyta stąd, żeby zawsze zgadzał się z kafelkiem „Wynik Runbee”.
+  const monthKey = (ms: number) => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth()}` }
+  const monthlyNetMap = computeMonthlyPlatformNet({ lessons, packages, events: financeEvents }, monthKey)
+  const now = new Date()
+  const monthlyNet = Array.from({ length: 6 }, (_, i) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1)
+    const entry = monthlyNetMap.get(monthKey(date.getTime()))
+    return { month: MONTH_LABELS_PL[date.getMonth()], netGrosze: entry?.netGrosze ?? 0, partial: entry?.partial ?? false }
+  })
 
   const summary: PlatformWalletSummary = {
     commissionPercent: settings.commissionPercent,
@@ -135,6 +145,7 @@ async function buildPlatformWallet(): Promise<{ summary: PlatformWalletSummary; 
     otherStripeCreditsGrosze: finance.otherStripeCreditsGrosze,
     netPlatformRevenueGrosze: finance.netPlatformRevenueGrosze,
     netPlatformRevenuePartial: finance.netPlatformRevenuePartial,
+    monthlyNet,
     teacherAmountGrosze: finance.teacherAmountGrosze,
     teacherPendingReleaseGrosze: paid
       .filter((lesson) => !lesson.stripeTransferId && !lessonIsReadyForTransfer(lesson))
