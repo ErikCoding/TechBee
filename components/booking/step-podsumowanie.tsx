@@ -79,6 +79,35 @@ export function StepPodsumowanie() {
               <Row label="Sposób płatności" value={purchaseLabel} />
             </dl>
           </Section>
+          {summaryKind !== 'package_only' && (
+            // Informacja o zasadach odwołania — celowo poza polem zgody, żeby oświadczenie o utracie prawa odstąpienia pozostało jednoznaczne.
+            <Section title="Odwołanie i zmiana terminu">
+              <div className="grid sm:grid-cols-2" style={{ gap: 12 }}>
+                <div className="flex items-start rounded-xl bg-muted/40" style={{ gap: 12, padding: '14px 16px' }}>
+                  <span className="flex shrink-0 items-center justify-center rounded-lg bg-accent" style={{ width: 32, height: 32 }}>
+                    <Undo2 aria-hidden="true" className="text-bee-yellow-dark" style={{ width: 16, height: 16 }} />
+                  </span>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    <span className="block text-sm font-semibold text-foreground">Odwołanie do {FREE_CANCELLATION_HOURS} godzin przed</span>
+                    <span className="block" style={{ marginTop: 4 }}>Pełny zwrot. Później odwołanie wymaga zgody nauczyciela.</span>
+                  </p>
+                </div>
+                <div className="flex items-start rounded-xl bg-muted/40" style={{ gap: 12, padding: '14px 16px' }}>
+                  <span className="flex shrink-0 items-center justify-center rounded-lg bg-accent" style={{ width: 32, height: 32 }}>
+                    <CalendarClock aria-hidden="true" className="text-bee-yellow-dark" style={{ width: 16, height: 16 }} />
+                  </span>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    <span className="block text-sm font-semibold text-foreground">Zmiana terminu do {RESCHEDULE_CUTOFF_HOURS} godzin przed</span>
+                    <span className="block" style={{ marginTop: 4 }}>Nowy termin potwierdza druga strona.</span>
+                  </p>
+                </div>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground" style={{ marginTop: 12 }}>
+                Gdy to nauczyciel odwoła lekcję, zawsze zwracamy całą kwotę.{' '}
+                <Link href="/terms#odwolanie" target="_blank" className="underline underline-offset-2 hover:text-foreground">Zasady w Regulaminie</Link>
+              </p>
+            </Section>
+          )}
           <Button type="button" variant="outline" onClick={() => router.push(flow.stepHref(2))} disabled={flow.submitting} className="h-11 w-full px-5 font-semibold sm:w-auto">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Wstecz
           </Button>
@@ -102,30 +131,6 @@ export function StepPodsumowanie() {
                 ? `Kupujesz sam pakiet — żaden termin nie jest rezerwowany. Pakiet pojawi się w panelu z pełną pulą ${s.packageSize}/${s.packageSize} lekcji.`
                 : `Termin zostanie zarezerwowany tylko, jeśli nadal będzie wolny, a ${teacher.name} musi go zaakceptować. W przeciwnym razie zachowasz pełne ${s.packageSize}/${s.packageSize} lekcji.`}
             </p>
-          )}
-          {summaryKind !== 'package_only' && (
-            // Informacja o zasadach odwołania — celowo poza polem zgody, żeby oświadczenie o utracie prawa odstąpienia pozostało jednoznaczne.
-            <div className="rounded-xl bg-muted/40" style={{ marginTop: 20, padding: '14px 16px' }}>
-              <p className="text-sm font-semibold text-foreground">Odwołanie i zmiana terminu</p>
-              <ul className="flex flex-col text-xs leading-relaxed text-muted-foreground" style={{ marginTop: 10, gap: 10 }}>
-                <li className="flex items-start" style={{ gap: 10 }}>
-                  <Undo2 aria-hidden="true" className="shrink-0" style={{ width: 15, height: 15, marginTop: 2 }} />
-                  <span>
-                    <strong className="font-semibold text-foreground">Odwołasz lekcję do {FREE_CANCELLATION_HOURS} godzin przed jej początkiem</strong> — otrzymasz pełny zwrot. Później potrzebna jest zgoda nauczyciela.
-                  </span>
-                </li>
-                <li className="flex items-start" style={{ gap: 10 }}>
-                  <CalendarClock aria-hidden="true" className="shrink-0" style={{ width: 15, height: 15, marginTop: 2 }} />
-                  <span>
-                    <strong className="font-semibold text-foreground">Termin zmienisz do {RESCHEDULE_CUTOFF_HOURS} godzin przed lekcją</strong> — nowy termin potwierdza druga strona.
-                  </span>
-                </li>
-              </ul>
-              <p className="text-[11px] leading-relaxed text-muted-foreground" style={{ marginTop: 10 }}>
-                Gdy to nauczyciel odwoła lekcję, zawsze zwracamy całą kwotę.{' '}
-                <Link href="/terms#odwolanie" target="_blank" className="whitespace-nowrap underline underline-offset-2 hover:text-foreground">Zasady w Regulaminie</Link>
-              </p>
-            </div>
           )}
           {needsConsent && (
             <label
